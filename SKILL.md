@@ -1,21 +1,40 @@
 ---
 name: swarmcloud-skill
-description: Integrate SwarmCloud SDKs, configure the tracker zone, token and HLS channelId, verify transfers, troubleshoot traffic or improve the P2P ratio and reduce CDN usage. Use when the request names SwarmCloud or its SDKs, or the project already uses SwarmCloud. 适用于 SwarmCloud 接入、可用区和 SDK token 配置、动态 m3u8 路径与 channelId、流量验证和排错、提升 P2P 效率或分享率、降低 CDN 用量。
+description: Integrate or upgrade SwarmCloud SDKs, fix duplicate initialization and SPA lifecycle issues, configure channelId, and verify, troubleshoot or optimize P2P traffic. Use for SwarmCloud requests and projects using its SDKs. 适用于 SwarmCloud 接入与 SDK 升级、重复初始化、单页面应用切流与销毁、可用区和 SDK token 配置、动态 m3u8 路径与 channelId、流量验证和排错、提升 P2P 效率及降低 CDN 用量。
 ---
 
 # SwarmCloud SDK integration
 
-Work in the user's language. Inspect the target project first. Locate the active player or downloader, its dependencies and locked versions, the source-loading code, and any existing SwarmCloud setup. Preserve the user's player and project conventions. For an existing integration, resume at the first unconfirmed step. For a verification-only request, start with the current setup and step 4.
+Work in the user's language. Preserve the user's player and project conventions. Inspect the existing integration before editing. For verification alone, use the current setup and step 4. For an upgrade or lifecycle fix, follow the relevant sections below and reuse confirmed account settings. Keep advice and audits read-only unless the user requests changes.
 
 ## Read the live documentation
 
-Fetch [the SwarmCloud index](https://www.swarmcloud.net/llms.txt) afresh for each integration, diagnostic or optimization task. Use a web reader or an HTTP client such as `curl -fsSL --max-time 20 https://www.swarmcloud.net/llms.txt`. Confirm the response contains SwarmCloud documentation links. Open the relevant linked pages as needed, including the actual code examples and configuration tables. The index alone is insufficient to implement an API.
+Fetch [the SwarmCloud index](https://www.swarmcloud.net/llms.txt) afresh for each task. Use a web reader or an HTTP client such as `curl -fsSL --max-time 20 https://www.swarmcloud.net/llms.txt`. Confirm the response contains SwarmCloud documentation links. Open the relevant linked pages as needed, including the actual code examples and configuration tables. The index alone is insufficient to implement an API.
 
 - **Web:** select by playback engine and content type. Video.js using VHS and Video.js using `videojs-hlsjs-plugin` have different guides. Trace the active source handler when both dependencies exist.
 - **Flutter, React Native, native iOS and native Android:** select by framework and content type. All four use a local proxy and support any player. Use the framework guide for Flutter or React Native, including when the app wraps a native view. React Native uses `react-native-swarmcloud` on both Android and iOS. For a native app, use its platform guide. Treat example players as illustrations of where to supply the URL.
 - Ask which target to integrate only if the project and request leave a material ambiguity.
 - Use the selected SDK's integration guide and matching API reference together. Check installed types, exports and package versions before applying examples. Resolve differences against the installed version or its official versioned docs. Avoid silently upgrading the player's dependencies.
 - If retrieval fails or a page is incomplete, retry with another available reader. If still blocked, identify the missing URL and request its contents or a matching official export. Continue independent work and flag any unverified assumptions. Do not guess package names, API calls, zone values or eligibility. Keep project data and credentials out of documentation requests.
+
+## Detect existing integrations and duplicate initialization
+
+Trace the active player or downloader from its entry point through source loading, switching and teardown. Check manifests and lockfiles, CDN scripts, wrappers, plugins, native dependencies and runtime versions for SwarmCloud. A package name or CDN hostname alone cannot establish which engine runs or whether it is obsolete.
+
+- **New or partial setup:** follow the normal setup order for a new integration. For a partial integration, resume at the first missing step and reuse compatible dependencies.
+- **Already working:** reuse the active path and verify it. Repeating the same integration request should leave code and dependencies unchanged.
+- **Suspected duplicates:** identify who creates and releases each engine. Check for bundled P2P plus a standalone engine, duplicate script or plugin registration, and app-level plus component-level initialization. Verify overlapping instances or repeated callbacks for the same owner before removing anything. Account for legitimate concurrent players, per-source replacements and shared mobile proxies.
+- **Confirmed duplicates:** keep the documented integration that handles the active source. Consolidate redundant hooks and configuration without losing authentication, settings or independent players. Check remaining consumers before removing a dependency.
+
+## Upgrade an existing SwarmCloud SDK
+
+Upgrade when requested. For an integration or repair that requires a version change, explain the compatibility issue and scope the change to the affected dependency. Distinguish an SDK upgrade from a player upgrade.
+
+1. Record the resolved and runtime versions, integration method and pre-change playback or download results. Capture switching, SDK activity and transfer evidence when available. Preserve a rollback path for the affected files and lockfiles.
+2. Honor the requested target. For “latest”, check the official package registry or release channel for the current stable release and confirm compatibility with the player, framework, platform and build tools. Identify blockers if that release is incompatible. Do not silently substitute a different version.
+3. Compare official release notes, exports and types for the installed and target SDK versions. Map changed package names, initialization, options, callbacks, counter units and cleanup. Flag unsupported settings rather than guessing replacements.
+4. Use the existing package manager or CDN approach. Update the relevant lockfile and matching worker or runtime assets where required. Replace superseded wiring in the same change. Preserve zone, token references, content identity, proxy behavior and fallback. Avoid unrelated dependency updates.
+5. Verify the loaded version. Repeat the baseline using the playback and P2P checks in section 4 below. Check for stale bundles and old hooks. Report old → new versions, changes, regressions, unverified behavior and how to restore the prior integration.
 
 ## Improve P2P efficiency
 
@@ -37,7 +56,7 @@ Check the current identity rules in the selected SDK's API reference linked from
 
 ## Choose the Web integration order
 
-When the selected Web SDK guide confirms that `localhost` can use the defaults, offer both paths before asking for account details. Follow an explicit preference immediately. If the user hasn't chosen, ask once in their language, for example:
+For a new Web setup, when the selected SDK guide confirms that `localhost` can use the defaults, offer both paths before asking for account details. Follow an explicit preference immediately. If the user hasn't chosen, ask once in their language, for example:
 
 > 你可以先在 localhost 验证播放和 P2P 流量，稍后再绑定域名、配置 SDK token。也可以先绑定域名、配置 token，再开始接入。你想先走哪条路径？
 
@@ -73,6 +92,12 @@ Reuse a compatible SDK dependency or install the missing one using the project's
 
 For any stream or file, keep the SDK's default content identity when it correctly matches equivalent data and separates distinct content.
 
+### Web single-page applications
+
+- Initialize in the client lifecycle once the player and its DOM node are ready. Keep ownership in a stable component reference or the existing shared service. Avoid render-time construction, server-side browser access and duplicate setup while imports are pending.
+- Separate source changes from mounting. Reuse the engine when supported. If the SDK binds to a replaced loader, release the old binding before attaching its successor. Cancel pending work or ignore stale completions after a newer selection, navigation or unmount. Dispose any late-created resources.
+- Pair setup with cleanup in the framework's own lifecycle. Handle React effect replays, Vue cached route activation and deactivation, and reused route components when applicable. Preserve intended background playback. Remove owned hooks, listeners, timers and subscriptions. Release engines and players in the documented order, leaving shared resources in use by others intact.
+
 ### Configure a custom HLS channel only when needed
 
 Use the selected SDK's documented hook. For Web HLS, set the SwarmCloud SDK token in `p2pConfig` before configuring `channelId`, even on `localhost`. Use the same registered zone and SDK token on both clients. Reuse confirmed settings. Ask for missing settings only when proceeding with a custom channel. The viewer's media authorization token belongs only in the original request.
@@ -89,6 +114,8 @@ Derive the ID from a stable content key or parse the original playlist URL on ea
 ## 4. Verify playback and P2P transfer
 
 Run the project's relevant build and tests. Exercise playback, source changes and cleanup, or download completion for file delivery. Use the matching SDK's documented counters, callbacks and errors. Reuse existing diagnostics or add a small test-only probe when needed. Include the actual test steps and any relevant error messages with sensitive values redacted.
+
+For duplicate or SPA checks, count live instances and subscriptions per owner across rerenders, rapid A → B → A changes, navigation away and return without a full reload. Include leaving during initialization. Verify that only the latest source plays, disposed owners stop receiving updates, and remounting restores playback and SDK traffic without accumulating listeners. When players coexist, disposing one must leave the others working.
 
 For mobile playback, repeat the baseline on each requested platform. Exercise A → B → A through the existing switch controls when a second source is available. On every load verify actual playback progress and that the player consumes the SDK's returned local URL. Distinguish a direct source bypass from HTTP downloads through the proxy. For live HLS, a sliding window can move the position backwards and a UI may clamp progress to the reported duration. Check the native playback clock and decoded frames when UI progress is unreliable. Allow time for delayed traffic callbacks after playback starts.
 

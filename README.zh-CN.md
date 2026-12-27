@@ -42,6 +42,29 @@ https://github.com/swarm-cloud/swarmcloud-skill
 请检查实际播放路径和 SDK 日志，告诉我如何用两个客户端复现，以及要比较哪些流量指标。
 ```
 
+### 检查单页面应用中的重复初始化
+
+助手会检查播放器插件、CDN 脚本和现有组件是否已经启动 SwarmCloud，复用正常工作的接入，确认每个实例由谁创建和释放后再清理冗余代码。
+
+```text
+https://github.com/swarm-cloud/swarmcloud-skill
+请读取 SKILL.md。我离开播放页再返回后，SwarmCloud 的统计回调次数越来越多。
+帮我定位并修复重复初始化，保留现有依赖版本。
+请测试快速切流、初始化中途离开、不刷新页面再返回，以及关闭一个播放器后另一个能否继续播放。
+```
+
+### 升级 SwarmCloud SDK
+
+可以指定目标 SDK 版本，也可以要求升级到最新稳定版。如果只想评估升级影响，可以明确要求只读检查。
+
+```text
+https://github.com/swarm-cloud/swarmcloud-skill
+请读取 SKILL.md，将当前项目的 SwarmCloud SDK 升级到最新稳定版。
+核对新版 SDK 与当前播放器的兼容性。
+保留鉴权、频道标识和切流逻辑。对比升级前后的播放和 P2P 流量，
+告诉我实际加载的版本和回滚方法。
+```
+
 ### 提升 P2P 效率
 
 如果已有 P2P 流量，可以说明播放类型、延迟要求和现有的 HTTP、P2P 流量统计。对于直播，可以提供脱敏后的媒体播放列表，方便助手对照 [SwarmCloud 最新直播配置建议](https://www.swarmcloud.net/guides/optimization#recommended-m3u8-config-for-live)。

@@ -45,6 +45,30 @@ Check the active playback path and SDK logs. Show me how to reproduce
 the issue with two clients and which counters to compare.
 ```
 
+### Check for duplicate initialization in a single-page app
+
+The assistant checks whether a player plugin, CDN script or existing component already starts SwarmCloud. It reuses working integrations and checks ownership before removing anything.
+
+```text
+https://github.com/swarm-cloud/swarmcloud-skill
+Read SKILL.md and check why SwarmCloud callbacks multiply after I leave the
+player page and return. Fix duplicate initialization without upgrading dependencies.
+Test rapid switching, leaving during startup and returning without a page reload.
+Check that closing one player leaves the other playing.
+```
+
+### Upgrade the SwarmCloud SDK
+
+Name a target SDK version or ask for the latest stable release. For an upgrade plan without code changes, ask for a read-only review.
+
+```text
+https://github.com/swarm-cloud/swarmcloud-skill
+Read SKILL.md and upgrade this project's SwarmCloud SDK to the latest stable release.
+Verify that the new SDK version is compatible with the current player.
+Preserve authentication, channel IDs and stream switching. Compare playback and P2P
+before and after the upgrade. Report the actual versions and how to roll back.
+```
+
 ### Improve P2P efficiency
 
 If traffic is already flowing, share the playback type, latency constraints and any available HTTP and P2P counters. A redacted media playlist helps the assistant compare your live stream with the [current SwarmCloud recommendations](https://www.swarmcloud.net/guides/optimization#recommended-m3u8-config-for-live).
