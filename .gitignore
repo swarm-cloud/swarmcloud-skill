@@ -1,0 +1,26 @@
+# Local test projects, media, results and credentials
+/tests/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+swarmcloud.local.json
+
+# Dependencies, build output and caches
+node_modules/
+dist/
+.cache/
+__pycache__/
+*.pyc
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

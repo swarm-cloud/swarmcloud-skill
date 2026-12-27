@@ -1,0 +1,4 @@
+interface:
+  display_name: "SwarmCloud SDK"
+  short_description: "Integrate SwarmCloud SDKs and verify P2P traffic"
+  default_prompt: "Use $swarmcloud-skill to integrate SwarmCloud into this project and verify P2P traffic."
